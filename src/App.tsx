@@ -1,20 +1,42 @@
-import "./App.css";
-import {
-  benfordExpected,
-  firstDigit,
-  computeDigitStats,
-} from "./logic/benford";
-import { extractNumbers } from "./logic/csv";
+import { useMemo, useState } from "react";
+import DataInput from "./components/DataInput";
+import ColumnPicker from "./components/ColumnPicker";
+import BenfordChart from "./components/BenfordChart";
+import { parseCsv, extractNumbers } from "./logic/csv";
+import { computeDigitStats } from "./logic/benford";
+
+import { Lightbulb } from "lucide-react";
 
 function App() {
-  const arr = [["a", "12"], ["b", "3,5"], ["c", ""], ["d", "abc"], ["e"]];
+  const [text, setText] = useState("");
+  const [col, setCol] = useState(13);
+
+  const csv = useMemo(() => parseCsv(text), [text]);
+  const stats = useMemo(
+    () => computeDigitStats(extractNumbers(csv.rows, col)),
+    [csv, col],
+  );
   return (
-    <>
-      <h1>Benford's law - city population</h1>
-      <p>Benford ceka: {benfordExpected(1)}</p>
-      <p>prvni cislo cisla 42345435 je {firstDigit(42345435)}</p>
-      <p>{JSON.stringify(extractNumbers(arr, 1))}</p>
-    </>
+    <main>
+      <div className="headingRow">
+        <h1>Benford's law</h1>
+        <a
+          href="https://en.wikipedia.org/wiki/Benford%27s_law"
+          className="iconLink"
+          target="_blank"
+        >
+          <Lightbulb size={28} />
+        </a>
+      </div>
+
+      <DataInput onText={setText} />
+      {csv.headers.length > 0 && (
+        <>
+          <ColumnPicker headers={csv.headers} value={col} onChange={setCol} />
+          <BenfordChart stats={stats} />
+        </>
+      )}
+    </main>
   );
 }
 
