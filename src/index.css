@@ -16,7 +16,7 @@ main {
   gap: 1rem;
 }
 
-h1, input[type="file"], label{
+h1, input[type="file"], label, p{
   color: whitesmoke;
 }
 
@@ -39,5 +39,10 @@ h1, input[type="file"], label{
 
 .iconLink:hover {
   color: #4f8ef7;
+}
+
+.error {
+  color: #e5484d;
+  font-weight: 600;
 }
 

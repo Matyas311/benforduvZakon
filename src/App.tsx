@@ -12,10 +12,10 @@ function App() {
   const [col, setCol] = useState(13);
 
   const csv = useMemo(() => parseCsv(text), [text]);
-  const stats = useMemo(
-    () => computeDigitStats(extractNumbers(csv.rows, col)),
-    [csv, col],
-  );
+  const numbers = useMemo(() => extractNumbers(csv.rows, col), [csv, col]);
+  const stats = useMemo(() => computeDigitStats(numbers), [numbers]);
+
+  const total = stats.reduce((sum, s) => sum + s.count, 0);
   return (
     <main>
       <div className="headingRow">
@@ -33,7 +33,17 @@ function App() {
       {csv.headers.length > 0 && (
         <>
           <ColumnPicker headers={csv.headers} value={col} onChange={setCol} />
-          <BenfordChart stats={stats} />
+          {total === 0 ? (
+            <p className="error">
+              Chosen column doesn't have numbers, therefore Benford's law can't
+              be applied.
+            </p>
+          ) : (
+            <>
+              <p>Processed values: {total}</p>
+              <BenfordChart stats={stats} />
+            </>
+          )}
         </>
       )}
     </main>
